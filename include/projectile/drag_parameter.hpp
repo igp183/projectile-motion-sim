@@ -15,7 +15,7 @@ struct DragParameter {
 // (Section 5.1). This converts the dimensionless beta, which is the
 // natural parameter for interpreting results, into the k that the
 // dynamics actually use.
-DragParameter drag_parameter_from_beta(double beta, double launch_speed) {
+inline DragParameter drag_parameter_from_beta(double beta, double launch_speed) {
     return DragParameter{beta * GRAVITATIONAL_ACCELERATION / (launch_speed * launch_speed)};
 }
 

@@ -7,26 +7,26 @@
 
 namespace projectile {
 
-double next_x(const State& state, TimeStep dt) {
+inline double next_x(const State& state, TimeStep dt) {
     return state.x + state.vx * dt.seconds;
 }
 
-double next_y(const State& state, TimeStep dt) {
+inline double next_y(const State& state, TimeStep dt) {
     return state.y + state.vy * dt.seconds;
 }
 
-double next_vx(const State& state, Acceleration a, TimeStep dt) {
+inline double next_vx(const State& state, Acceleration a, TimeStep dt) {
     return state.vx + a.x * dt.seconds;
 }
 
-double next_vy(const State& state, Acceleration a, TimeStep dt) {
+inline double next_vy(const State& state, Acceleration a, TimeStep dt) {
     return state.vy + a.y * dt.seconds;
 }
 
 // Step layer (Section 5.2): given a state, dt and k, return the state one
 // step later. Position is advanced using the velocity at the *start* of
 // the step, matching the explicit Euler scheme derived in Section 3.
-State step(const State& state, TimeStep dt, DragParameter k) {
+inline State step(const State& state, TimeStep dt, DragParameter k) {
     const Acceleration a = acceleration(state, k);
     return State{
         next_x(state, dt),

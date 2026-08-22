@@ -8,7 +8,7 @@ struct TimeStep {
     double seconds;
 };
 
-TimeStep half(TimeStep dt) {
+inline TimeStep half(TimeStep dt) {
     return TimeStep{dt.seconds / 2.0};
 }
 

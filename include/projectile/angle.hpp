@@ -11,15 +11,15 @@ struct Angle {
     double radians;
 };
 
-Angle angle_from_degrees(double degrees) {
+inline Angle angle_from_degrees(double degrees) {
     return Angle{degrees * PI / 180.0};
 }
 
-Angle angle_from_radians(double radians) {
+inline Angle angle_from_radians(double radians) {
     return Angle{radians};
 }
 
-double to_degrees(Angle angle) {
+inline double to_degrees(Angle angle) {
     return angle.radians * 180.0 / PI;
 }
 

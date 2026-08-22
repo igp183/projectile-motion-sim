@@ -16,11 +16,11 @@ struct State {
     double vy;
 };
 
-double speed(const State& state) {
+inline double speed(const State& state) {
     return std::sqrt(state.vx * state.vx + state.vy * state.vy);
 }
 
-bool is_below_ground(const State& state) {
+inline bool is_below_ground(const State& state) {
     return state.y <= GROUND_HEIGHT;
 }
 

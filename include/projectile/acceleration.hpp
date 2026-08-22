@@ -12,16 +12,16 @@ struct Acceleration {
     double y;
 };
 
-double horizontal_drag_acceleration(const State& state, DragParameter k) {
+inline double horizontal_drag_acceleration(const State& state, DragParameter k) {
     return -k.value * speed(state) * state.vx;
 }
 
-double vertical_acceleration(const State& state, DragParameter k) {
+inline double vertical_acceleration(const State& state, DragParameter k) {
     return -GRAVITATIONAL_ACCELERATION - k.value * speed(state) * state.vy;
 }
 
 // Acceleration layer (Section 5.2): given a state and k, return (ax, ay).
-Acceleration acceleration(const State& state, DragParameter k) {
+inline Acceleration acceleration(const State& state, DragParameter k) {
     return Acceleration{
         horizontal_drag_acceleration(state, k),
         vertical_acceleration(state, k),
