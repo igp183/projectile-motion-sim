@@ -8,7 +8,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(raylib REQUIRED)
 find_package(OpenMP REQUIRED)
 
-add_executable(projectile-motion-sim src/main.cpp)
+add_executable(projectile-motion-sim
+    src/main.cpp
+    src/validation/low_drag_limit.cpp
+    src/validation/convergence.cpp
+    src/validation/report.cpp
+)
 
 target_include_directories(projectile-motion-sim PRIVATE include)
 
