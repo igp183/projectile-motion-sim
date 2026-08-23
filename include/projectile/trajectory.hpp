@@ -14,7 +14,6 @@ namespace projectile {
 struct TrajectoryOutcome {
     StoppingTestOutcome velocity_test;
     StoppingTestOutcome height_test;
-    bool step_limit_reached;
 };
 
 inline bool both_tests_have_fired(const TrajectoryOutcome& outcome) {
@@ -60,7 +59,6 @@ inline TrajectoryOutcome simulate_trajectory(
         previous = current;
     }
 
-    outcome.step_limit_reached = true;
     return outcome;
 }
 
