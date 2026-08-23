@@ -9,9 +9,6 @@
 
 namespace projectile {
 
-// Both stopping tests, run on the one trajectory (Section 5.5): the
-// stopping test never affects the dynamics, only when we stop reading,
-// so a single pass can record when each would have fired.
 struct TrajectoryOutcome {
     StoppingTestOutcome velocity_test;
     StoppingTestOutcome height_test;
@@ -22,11 +19,7 @@ inline bool both_tests_have_fired(const TrajectoryOutcome& outcome) {
     return has_fired(outcome.velocity_test) && has_fired(outcome.height_test);
 }
 
-// Trajectory layer (Section 5.2): given launch conditions, step until
-// both stopping tests have fired (or the step limit is hit — mandatory,
-// since the velocity test may never fire for C > 0, Section 4), and
-// report both. No trajectory points are stored; only the running state
-// is kept, so a sweep over many trajectories allocates nothing.
+// The velocity test can fail to fire for strong drag.
 inline TrajectoryOutcome simulate_trajectory(
     const LaunchConditions& launch,
     TimeStep dt,
@@ -61,4 +54,4 @@ inline TrajectoryOutcome simulate_trajectory(
     return outcome;
 }
 
-} // namespace projectile
+}

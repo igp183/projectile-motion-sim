@@ -6,9 +6,6 @@
 
 namespace projectile {
 
-// The full state of the projectile at one instant: position and velocity.
-// Named members instead of a bare double[4] so a call site can never mix
-// up which slot is which.
 struct State {
     double x;
     double y;
@@ -24,4 +21,4 @@ inline bool is_below_ground(const State& state) {
     return state.y <= GROUND_HEIGHT;
 }
 
-} // namespace projectile
+}

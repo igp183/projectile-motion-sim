@@ -23,9 +23,7 @@ inline double next_vy(const State& state, Acceleration a, TimeStep dt) {
     return state.vy + a.y * dt.seconds;
 }
 
-// Step layer (Section 5.2): given a state, dt and k, return the state one
-// step later. Position is advanced using the velocity at the *start* of
-// the step, matching the explicit Euler scheme derived in Section 3.
+// Advances position using the velocity at the start of the step.
 inline State step(const State& state, TimeStep dt, DragParameter k) {
     const Acceleration a = acceleration(state, k);
     return State{
@@ -36,4 +34,4 @@ inline State step(const State& state, TimeStep dt, DragParameter k) {
     };
 }
 
-} // namespace projectile
+}

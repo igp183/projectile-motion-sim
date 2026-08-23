@@ -16,7 +16,7 @@ double range_at(const LaunchConditions& launch, TimeStep dt) {
     return simulate_trajectory(launch, dt).height_test.range.value_or(0.0);
 }
 
-} // namespace
+}
 
 ConvergenceResult run_convergence_validation() {
     const DragParameter drag = drag_parameter_from_beta(DRAG_BETA, LAUNCH_SPEED);

@@ -1,10 +1,6 @@
 #pragma once
 
-// Umbrella header for the physics core. Pulls in every layer described
-// in Section 5.2 of the write-up, from the state representation up to
-// full trajectories. Pure, header-only, and free of any dependency on
-// raylib, iostream, or anything else — rendering and I/O may depend on
-// this, never the reverse.
+// Umbrella header for the physics core.
 
 #include "projectile/acceleration.hpp"
 #include "projectile/angle.hpp"

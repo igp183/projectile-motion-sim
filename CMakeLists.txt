@@ -13,6 +13,11 @@ add_executable(projectile-motion-sim
     src/validation/low_drag_limit.cpp
     src/validation/convergence.cpp
     src/validation/report.cpp
+    src/sweep/grid.cpp
+    src/sweep/run_sweep.cpp
+    src/sweep/theta_optimal.cpp
+    src/sweep/csv.cpp
+    src/sweep/sweep_phase.cpp
 )
 
 target_include_directories(projectile-motion-sim PRIVATE include)

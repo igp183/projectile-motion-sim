@@ -14,9 +14,7 @@ constexpr double ANGLE_SEARCH_STEP_DEGREES = 0.1;
 
 const std::vector<double> BETA_VALUES = {1.0, 0.1, 0.01, 0.001, 0.0001};
 
-// The height test always fires (gravity eventually wins), so it is the
-// one used as "the range" here; the velocity test is exercised inside
-// simulate_trajectory but is not needed for this validation.
+// Uses the height test's range.
 double range_at_angle(double angle_degrees, DragParameter drag) {
     const LaunchConditions launch{LAUNCH_SPEED, angle_from_degrees(angle_degrees), drag};
     const TimeStep dt = derive_time_step(launch);
@@ -40,7 +38,7 @@ double find_optimal_angle_degrees(DragParameter drag) {
     return best_angle_degrees;
 }
 
-} // namespace
+}
 
 std::vector<LowDragLimitCase> run_low_drag_limit_validation() {
     std::vector<LowDragLimitCase> cases;
