@@ -56,8 +56,7 @@ report's CSVs without a display. It runs, in order:
   evaluation, theta_opt(beta) post-processing, and CSV export.
 - `src/interactive/` — the raylib + ImGui + ImPlot GUI.
 - `src/main.cpp` — picks headless or interactive based on the CLI flag.
-- `tests/` — a doctest suite (fetched by CMake) covering the core helpers,
-  the sweep grouping logic, and the two physical/numerical guarantees.
+- `tests/` — the doctest suite.
 
 ## Tests
 
@@ -66,9 +65,5 @@ cmake --build build --target tests
 ctest --test-dir build --output-on-failure
 ```
 
-The suite asserts what the write-up claims rather than just printing it:
-the optimal angle approaches 45 degrees as `beta -> 0`, refining `dt` gives
-a first-order (ratio near 2) convergence, and under strong drag the
-velocity-symmetry stopping test never fires while the height test still
-lands. The core interpolation and drag-parameter helpers are unit-tested
-directly.
+A doctest suite over the core helpers, the sweep grouping, and the two
+validations (asserted, not just printed).

@@ -5,8 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# This is a performance-oriented project (millions of Euler steps per sweep);
-# default to an optimised build so a plain `cmake -S . -B build` isn't -O0.
+# Optimised by default.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
@@ -88,8 +87,7 @@ add_executable(projectile-motion-sim
 
 target_include_directories(projectile-motion-sim PRIVATE include src)
 
-# Warnings on our own code only; the vendored ImGui/ImPlot/rlImGui targets
-# are compiled separately above and are intentionally left untouched.
+# Warn on our own code only, not the vendored libraries.
 target_compile_options(projectile-motion-sim PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
 )
@@ -113,8 +111,6 @@ FetchContent_MakeAvailable(doctest)
 
 enable_testing()
 
-# The tests link only the headless back-end sources (the physics core is
-# header-only); nothing here pulls in raylib or ImGui.
 add_executable(tests
     tests/physics_core_test.cpp
     tests/sweep_test.cpp
