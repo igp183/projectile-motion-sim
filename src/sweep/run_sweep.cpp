@@ -6,7 +6,7 @@ using namespace projectile;
 
 namespace {
 
-GridPointResult evaluate(double beta, Angle theta, double launch_speed) {
+GridPointResult evaluate_grid_point(double beta, Angle theta, double launch_speed) {
     const DragParameter drag = drag_parameter_from_beta(beta, launch_speed);
     const LaunchConditions launch{launch_speed, theta, drag};
     const TimeStep dt = derive_time_step(launch);
@@ -17,7 +17,7 @@ GridPointResult evaluate(double beta, Angle theta, double launch_speed) {
         to_degrees(theta),
         range_of(outcome),
         range_of(outcome, true),
-        has_fired(outcome.velocity_test),
+        has_fired(outcome.velocity_symmetry_test),
     };
 }
 
@@ -37,7 +37,7 @@ std::vector<std::vector<GridPointResult>> run_sweep(
     for (std::size_t i = 0; i < beta_count * theta_count; ++i) {
         const std::size_t b = i / theta_count;
         const std::size_t t = i % theta_count;
-        results[b][t] = evaluate(beta_values[b], theta_values[t], launch_speed);
+        results[b][t] = evaluate_grid_point(beta_values[b], theta_values[t], launch_speed);
     }
 
     return results;

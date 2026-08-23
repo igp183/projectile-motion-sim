@@ -127,12 +127,12 @@ void draw_trajectory_fan(
 ) {
     std::vector<std::vector<State>> context_paths;
     for (double theta_degrees : CONTEXT_ANGLES_DEGREES) {
-        context_paths.push_back(path_until_landing(simulate_for(controls, theta_degrees), controls.use_velocity_test));
+        context_paths.push_back(path_until_landing(simulate_for(controls, theta_degrees), controls.use_velocity_symmetry));
     }
 
     const std::vector<State> optimal_path =
-        path_until_landing(simulate_for(controls, optimal_theta_degrees), controls.use_velocity_test);
-    const std::vector<State> selected_path = path_until_landing(selected.simulation, controls.use_velocity_test);
+        path_until_landing(simulate_for(controls, optimal_theta_degrees), controls.use_velocity_symmetry);
+    const std::vector<State> selected_path = path_until_landing(selected.simulation, controls.use_velocity_symmetry);
 
     std::vector<std::vector<State>> all_paths = context_paths;
     all_paths.push_back(optimal_path);

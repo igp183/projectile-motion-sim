@@ -35,13 +35,13 @@ void draw_selected_readout(const SelectedTrajectory& selected) {
 
     const projectile::TrajectoryOutcome& outcome = selected.simulation.outcome;
 
-    if (outcome.height_test.range.has_value()) {
-        ImGui::Text("range, height test:   %.2f m", outcome.height_test.range.value());
+    if (outcome.ground_crossing_test.range.has_value()) {
+        ImGui::Text("range, height test:   %.2f m", outcome.ground_crossing_test.range.value());
     }
 
-    if (outcome.velocity_test.range.has_value()) {
-        const double height_range = outcome.height_test.range.value_or(0.0);
-        const double velocity_range = outcome.velocity_test.range.value();
+    if (outcome.velocity_symmetry_test.range.has_value()) {
+        const double height_range = outcome.ground_crossing_test.range.value_or(0.0);
+        const double velocity_range = outcome.velocity_symmetry_test.range.value();
         const double percent_difference =
             height_range != 0.0 ? 100.0 * (velocity_range - height_range) / height_range : 0.0;
         ImGui::Text("range, velocity test: %.2f m (%+.1f%% vs height test)", velocity_range, percent_difference);
@@ -73,7 +73,7 @@ void draw_controls_panel(Controls& controls, const SelectedTrajectory& selected)
 
     ImGui::SliderFloat("angle (deg)", &controls.angle_degrees, 1.0f, 89.0f, "%.1f");
 
-    ImGui::Checkbox("stop on velocity test", &controls.use_velocity_test);
+    ImGui::Checkbox("stop on velocity test", &controls.use_velocity_symmetry);
     help_marker(
         "Chooses which stopping test decides where the drawn trajectories land: the direct height test, "
         "or the velocity-based test, which can overshoot or never fire under drag."

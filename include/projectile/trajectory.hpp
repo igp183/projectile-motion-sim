@@ -14,16 +14,16 @@
 namespace projectile {
 
 struct TrajectoryOutcome {
-    StoppingTestOutcome velocity_test;
-    StoppingTestOutcome height_test;
+    StoppingTestOutcome velocity_symmetry_test;
+    StoppingTestOutcome ground_crossing_test;
 };
 
 inline bool both_tests_have_fired(const TrajectoryOutcome& outcome) {
-    return has_fired(outcome.velocity_test) && has_fired(outcome.height_test);
+    return has_fired(outcome.velocity_symmetry_test) && has_fired(outcome.ground_crossing_test);
 }
 
-inline double range_of(const TrajectoryOutcome& outcome, bool use_velocity_test = false) {
-    const StoppingTestOutcome& test = use_velocity_test ? outcome.velocity_test : outcome.height_test;
+inline double range_of(const TrajectoryOutcome& outcome, bool use_velocity_symmetry = false) {
+    const StoppingTestOutcome& test = use_velocity_symmetry ? outcome.velocity_symmetry_test : outcome.ground_crossing_test;
     return test.range.value_or(0.0);
 }
 
@@ -39,7 +39,7 @@ inline TrajectoryOutcome simulate_trajectory(
     if (path) {
         path->push_back(previous);
     }
-    const double initial_vertical_speed = previous.vy;
+    const double launch_vertical_speed = previous.vy;
 
     TrajectoryOutcome outcome{};
 
@@ -49,14 +49,14 @@ inline TrajectoryOutcome simulate_trajectory(
             path->push_back(current);
         }
 
-        if (!has_fired(outcome.height_test) && is_below_ground(current)) {
-            outcome.height_test = make_height_test_outcome(previous, current, step_index);
+        if (!has_fired(outcome.ground_crossing_test) && is_below_ground(current)) {
+            outcome.ground_crossing_test = landing_from_ground_crossing(previous, current, step_index);
         }
 
-        if (!has_fired(outcome.velocity_test)
-            && has_crossed_velocity_threshold(current, initial_vertical_speed)) {
-            outcome.velocity_test =
-                make_velocity_test_outcome(previous, current, initial_vertical_speed, step_index);
+        if (!has_fired(outcome.velocity_symmetry_test)
+            && has_reached_launch_descent_speed(current, launch_vertical_speed)) {
+            outcome.velocity_symmetry_test =
+                landing_from_velocity_symmetry(previous, current, launch_vertical_speed, step_index);
         }
 
         if (both_tests_have_fired(outcome)) {
@@ -97,9 +97,9 @@ inline TrajectoryWithPath simulate_trajectory_with_path(
 
 // The path up to where the chosen test lands, with the last point snapped to
 // the interpolated landing position.
-inline std::vector<State> path_until_landing(const TrajectoryWithPath& result, bool use_velocity_test = false) {
+inline std::vector<State> path_until_landing(const TrajectoryWithPath& result, bool use_velocity_symmetry = false) {
     const StoppingTestOutcome& test =
-        use_velocity_test ? result.outcome.velocity_test : result.outcome.height_test;
+        use_velocity_symmetry ? result.outcome.velocity_symmetry_test : result.outcome.ground_crossing_test;
 
     if (!has_fired(test)) {
         return result.path;

@@ -20,11 +20,11 @@ double range_for(const Controls& controls, double theta_degrees, bool& dt_criter
     }
 
     const TrajectoryOutcome outcome = simulate_trajectory(launch, dt);
-    return range_of(outcome, controls.use_velocity_test);
+    return range_of(outcome, controls.use_velocity_symmetry);
 }
 
 double range_of_selected(const Controls& controls, const SelectedTrajectory& selected) {
-    return range_of(selected.simulation.outcome, controls.use_velocity_test);
+    return range_of(selected.simulation.outcome, controls.use_velocity_symmetry);
 }
 
 } // namespace

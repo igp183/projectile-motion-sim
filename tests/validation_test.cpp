@@ -39,7 +39,7 @@ TEST_CASE("strong drag: velocity-symmetry test never fires, height test still la
 
     const TrajectoryOutcome outcome = simulate_trajectory(launch, dt);
 
-    CHECK(has_fired(outcome.height_test));
-    CHECK_FALSE(has_fired(outcome.velocity_test));
-    CHECK(outcome.height_test.range.value() > 0.0);
+    CHECK(has_fired(outcome.ground_crossing_test));
+    CHECK_FALSE(has_fired(outcome.velocity_symmetry_test));
+    CHECK(outcome.ground_crossing_test.range.value() > 0.0);
 }

@@ -7,7 +7,7 @@ struct Controls {
     float launch_speed;
     float time_step_seconds;
     float angle_degrees;
-    bool use_velocity_test;
+    bool use_velocity_symmetry;
 };
 
 Controls default_controls();
