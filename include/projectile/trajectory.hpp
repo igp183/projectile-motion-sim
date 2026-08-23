@@ -23,22 +23,25 @@ inline bool both_tests_have_fired(const TrajectoryOutcome& outcome) {
 
 namespace detail {
 
-template <typename Recorder>
-TrajectoryOutcome simulate_trajectory(
+inline TrajectoryOutcome simulate_trajectory(
     const LaunchConditions& launch,
     TimeStep dt,
     int max_steps,
-    Recorder record_step
+    std::vector<State>* path
 ) {
     State previous = initial_state(launch);
-    record_step(previous);
+    if (path) {
+        path->push_back(previous);
+    }
     const double initial_vertical_speed = previous.vy;
 
     TrajectoryOutcome outcome{};
 
     for (int step_index = 0; step_index < max_steps; ++step_index) {
         const State current = step(previous, dt, launch.drag);
-        record_step(current);
+        if (path) {
+            path->push_back(current);
+        }
 
         if (!has_fired(outcome.height_test) && is_below_ground(current)) {
             outcome.height_test = make_height_test_outcome(previous, current, step_index);
@@ -69,7 +72,7 @@ inline TrajectoryOutcome simulate_trajectory(
     TimeStep dt,
     int max_steps = DEFAULT_MAX_STEPS
 ) {
-    return detail::simulate_trajectory(launch, dt, max_steps, [](const State&) {});
+    return detail::simulate_trajectory(launch, dt, max_steps, nullptr);
 }
 
 struct TrajectoryWithPath {
@@ -83,8 +86,7 @@ inline TrajectoryWithPath simulate_trajectory_with_path(
     int max_steps = DEFAULT_MAX_STEPS
 ) {
     std::vector<State> path;
-    TrajectoryOutcome outcome =
-        detail::simulate_trajectory(launch, dt, max_steps, [&path](const State& s) { path.push_back(s); });
+    TrajectoryOutcome outcome = detail::simulate_trajectory(launch, dt, max_steps, &path);
     return TrajectoryWithPath{outcome, std::move(path)};
 }
 
