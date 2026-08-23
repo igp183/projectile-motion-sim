@@ -35,3 +35,15 @@ TEST_CASE("drag_parameter_from_beta inverts beta = k v0^2 / g") {
     CHECK(k.value * v0 * v0 / GRAVITATIONAL_ACCELERATION == doctest::Approx(beta));
     CHECK(drag_parameter_from_beta(0.0, v0).value == doctest::Approx(0.0));
 }
+
+TEST_CASE("path_until_landing ends exactly at the interpolated landing point") {
+    const LaunchConditions launch{20.0, angle_from_degrees(45.0), drag_parameter_from_beta(0.1, 20.0)};
+    const TrajectoryWithPath result = simulate_trajectory_with_path(launch, derive_time_step(launch));
+
+    const std::vector<State> path = path_until_landing(result);
+
+    REQUIRE(!path.empty());
+    CHECK(path.size() <= result.path.size());
+    CHECK(path.back().y == doctest::Approx(GROUND_HEIGHT));
+    CHECK(path.back().x == doctest::Approx(range_of(result.outcome)));
+}

@@ -7,6 +7,8 @@
 #include "stopping_test.hpp"
 #include "time_step.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <vector>
 
 namespace projectile {
@@ -91,6 +93,28 @@ inline TrajectoryWithPath simulate_trajectory_with_path(
     std::vector<State> path;
     TrajectoryOutcome outcome = detail::simulate_trajectory(launch, dt, max_steps, &path);
     return TrajectoryWithPath{outcome, std::move(path)};
+}
+
+// The path up to where the chosen test lands, with the last point snapped to
+// the interpolated landing position.
+inline std::vector<State> path_until_landing(const TrajectoryWithPath& result, bool use_velocity_test = false) {
+    const StoppingTestOutcome& test =
+        use_velocity_test ? result.outcome.velocity_test : result.outcome.height_test;
+
+    if (!has_fired(test)) {
+        return result.path;
+    }
+
+    // path[0] is the launch state, so the state after step i is path[i + 1].
+    const std::size_t landing = static_cast<std::size_t>(test.step_index.value()) + 1;
+    const std::size_t end = std::min(landing + 1, result.path.size());
+
+    std::vector<State> path(result.path.begin(), result.path.begin() + static_cast<long>(end));
+    if (test.range.has_value() && !path.empty()) {
+        path.back().x = test.range.value();
+        path.back().y = GROUND_HEIGHT;
+    }
+    return path;
 }
 
 }

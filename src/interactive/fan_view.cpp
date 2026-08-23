@@ -27,29 +27,6 @@ TrajectoryWithPath simulate_for(const Controls& controls, double theta_degrees) 
     return simulate_trajectory_with_path(launch, dt);
 }
 
-// Cuts the path at the chosen stopping test's crossing and snaps the
-// last point to the interpolated landing position.
-std::vector<State> truncate_to_landing(const TrajectoryWithPath& result, bool use_velocity_test) {
-    const StoppingTestOutcome& chosen =
-        use_velocity_test ? result.outcome.velocity_test : result.outcome.height_test;
-
-    if (!chosen.step_index.has_value()) {
-        return result.path;
-    }
-
-    const std::size_t landing_index = static_cast<std::size_t>(chosen.step_index.value()) + 1;
-    const std::size_t end = std::min(landing_index + 1, result.path.size());
-
-    std::vector<State> truncated(result.path.begin(), result.path.begin() + static_cast<long>(end));
-
-    if (chosen.range.has_value() && !truncated.empty()) {
-        truncated.back().x = chosen.range.value();
-        truncated.back().y = 0.0;
-    }
-
-    return truncated;
-}
-
 double max_coordinate(const std::vector<std::vector<State>>& paths, bool horizontal) {
     double extent = 1.0;
     for (const std::vector<State>& path : paths) {
@@ -146,12 +123,12 @@ void draw_trajectory_fan(
 ) {
     std::vector<std::vector<State>> context_paths;
     for (double theta_degrees : CONTEXT_ANGLES_DEGREES) {
-        context_paths.push_back(truncate_to_landing(simulate_for(controls, theta_degrees), controls.use_velocity_test));
+        context_paths.push_back(path_until_landing(simulate_for(controls, theta_degrees), controls.use_velocity_test));
     }
 
     const std::vector<State> optimal_path =
-        truncate_to_landing(simulate_for(controls, optimal_theta_degrees), controls.use_velocity_test);
-    const std::vector<State> selected_path = truncate_to_landing(selected.simulation, controls.use_velocity_test);
+        path_until_landing(simulate_for(controls, optimal_theta_degrees), controls.use_velocity_test);
+    const std::vector<State> selected_path = path_until_landing(selected.simulation, controls.use_velocity_test);
 
     std::vector<std::vector<State>> all_paths = context_paths;
     all_paths.push_back(optimal_path);
