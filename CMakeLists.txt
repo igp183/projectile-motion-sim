@@ -5,6 +5,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# This is a performance-oriented project (millions of Euler steps per sweep);
+# default to an optimised build so a plain `cmake -S . -B build` isn't -O0.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 find_package(raylib REQUIRED)
 find_package(OpenMP REQUIRED)
 
@@ -81,6 +87,12 @@ add_executable(projectile-motion-sim
 )
 
 target_include_directories(projectile-motion-sim PRIVATE include src)
+
+# Warnings on our own code only; the vendored ImGui/ImPlot/rlImGui targets
+# are compiled separately above and are intentionally left untouched.
+target_compile_options(projectile-motion-sim PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
+)
 
 target_link_libraries(projectile-motion-sim PRIVATE
     raylib
