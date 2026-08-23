@@ -42,19 +42,3 @@ std::vector<projectile::Angle> angle_grid_degrees(double min_degrees, double max
 
     return angles;
 }
-
-std::vector<GridPoint> build_grid(
-    const std::vector<double>& beta_values,
-    const std::vector<projectile::Angle>& theta_values
-) {
-    std::vector<GridPoint> grid;
-    grid.reserve(beta_values.size() * theta_values.size());
-
-    for (std::size_t beta_index = 0; beta_index < beta_values.size(); ++beta_index) {
-        for (const projectile::Angle& theta : theta_values) {
-            grid.push_back(GridPoint{beta_index, beta_values[beta_index], theta});
-        }
-    }
-
-    return grid;
-}

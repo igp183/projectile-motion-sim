@@ -1,11 +1,10 @@
 #pragma once
 
-#include "grid.hpp"
+#include "projectile.hpp"
 
 #include <vector>
 
 struct GridPointResult {
-    std::size_t beta_index;
     double beta;
     double theta_degrees;
     double range_height_test;
@@ -13,5 +12,9 @@ struct GridPointResult {
     bool velocity_test_fired;
 };
 
-// Parallelised over grid cells.
-std::vector<GridPointResult> run_sweep(const std::vector<GridPoint>& grid, double launch_speed);
+// results[b] holds every theta for beta_values[b].
+std::vector<std::vector<GridPointResult>> run_sweep(
+    const std::vector<double>& beta_values,
+    const std::vector<projectile::Angle>& theta_values,
+    double launch_speed
+);

@@ -10,4 +10,4 @@ struct ThetaOptimalCase {
     double range_at_optimal;
 };
 
-std::vector<ThetaOptimalCase> find_theta_optimal_per_beta(const std::vector<GridPointResult>& grid_results);
+std::vector<ThetaOptimalCase> find_theta_optimal_per_beta(const std::vector<std::vector<GridPointResult>>& grid_results);

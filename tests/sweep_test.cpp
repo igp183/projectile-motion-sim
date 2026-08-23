@@ -6,8 +6,8 @@
 
 namespace {
 
-GridPointResult point(std::size_t beta_index, double beta, double theta_degrees, double range_height) {
-    return GridPointResult{beta_index, beta, theta_degrees, range_height, 0.0, false};
+GridPointResult point(double beta, double theta_degrees, double range_height) {
+    return GridPointResult{beta, theta_degrees, range_height, 0.0, false};
 }
 
 } // namespace
@@ -35,15 +35,11 @@ TEST_CASE("logspace is geometric and hits its endpoints") {
     CHECK(values[2] == doctest::Approx(100.0));
 }
 
-TEST_CASE("find_theta_optimal_per_beta picks the max-range angle within each beta group") {
-    // Best angle is neither first nor last in its group.
-    const std::vector<GridPointResult> grid = {
-        point(0, 0.1, 30.0, 40.0),
-        point(0, 0.1, 44.0, 55.0),
-        point(0, 0.1, 60.0, 48.0),
-        point(1, 2.0, 20.0, 18.0),
-        point(1, 2.0, 33.0, 25.0),
-        point(1, 2.0, 40.0, 24.0),
+TEST_CASE("find_theta_optimal_per_beta picks the max-range angle within each beta row") {
+    // Best angle is neither first nor last in its row.
+    const std::vector<std::vector<GridPointResult>> grid = {
+        {point(0.1, 30.0, 40.0), point(0.1, 44.0, 55.0), point(0.1, 60.0, 48.0)},
+        {point(2.0, 20.0, 18.0), point(2.0, 33.0, 25.0), point(2.0, 40.0, 24.0)},
     };
 
     const std::vector<ThetaOptimalCase> best = find_theta_optimal_per_beta(grid);

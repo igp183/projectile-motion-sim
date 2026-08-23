@@ -20,7 +20,7 @@ bool open_for_writing(std::ofstream& file, const std::string& file_path) {
 
 }
 
-void write_grid_csv(const std::string& file_path, const std::vector<GridPointResult>& grid_results) {
+void write_grid_csv(const std::string& file_path, const std::vector<std::vector<GridPointResult>>& grid_results) {
     std::ofstream file;
     if (!open_for_writing(file, file_path)) {
         return;
@@ -28,12 +28,14 @@ void write_grid_csv(const std::string& file_path, const std::vector<GridPointRes
 
     file << "beta,theta_degrees,range_height_test,range_velocity_test,velocity_test_fired\n";
 
-    for (const GridPointResult& result : grid_results) {
-        file << result.beta << ','
-             << result.theta_degrees << ','
-             << result.range_height_test << ','
-             << result.range_velocity_test << ','
-             << (result.velocity_test_fired ? 1 : 0) << '\n';
+    for (const std::vector<GridPointResult>& row : grid_results) {
+        for (const GridPointResult& result : row) {
+            file << result.beta << ','
+                 << result.theta_degrees << ','
+                 << result.range_height_test << ','
+                 << result.range_velocity_test << ','
+                 << (result.velocity_test_fired ? 1 : 0) << '\n';
+        }
     }
 }
 

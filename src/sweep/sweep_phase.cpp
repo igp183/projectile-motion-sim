@@ -38,13 +38,14 @@ void run_sweep_phase() {
     const std::vector<double> beta_values = logspace(BETA_GRID_MIN, BETA_GRID_MAX, BETA_GRID_COUNT);
     const std::vector<projectile::Angle> theta_values =
         angle_grid_degrees(THETA_GRID_MIN_DEGREES, THETA_GRID_MAX_DEGREES, THETA_GRID_COUNT);
-    const std::vector<GridPoint> grid = build_grid(beta_values, theta_values);
 
-    std::cout << "  " << grid.size() << " trajectories (" << beta_values.size() << " beta x "
-              << theta_values.size() << " theta), " << omp_get_max_threads() << " threads\n";
+    std::cout << "  " << beta_values.size() * theta_values.size() << " trajectories ("
+              << beta_values.size() << " beta x " << theta_values.size() << " theta), "
+              << omp_get_max_threads() << " threads\n";
 
     const auto start_time = std::chrono::steady_clock::now();
-    const std::vector<GridPointResult> grid_results = run_sweep(grid, LAUNCH_SPEED);
+    const std::vector<std::vector<GridPointResult>> grid_results =
+        run_sweep(beta_values, theta_values, LAUNCH_SPEED);
     std::cout << "  completed in " << elapsed_seconds_since(start_time) << " s\n";
 
     const std::vector<ThetaOptimalCase> theta_optimal_cases = find_theta_optimal_per_beta(grid_results);
