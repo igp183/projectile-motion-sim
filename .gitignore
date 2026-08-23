@@ -27,6 +27,9 @@ src/main
 *.dll
 *.exe
 
+# Dear ImGui runtime layout dump (regenerated at exit)
+imgui.ini
+
 # Editor / IDE
 .vscode/
 .idea/
