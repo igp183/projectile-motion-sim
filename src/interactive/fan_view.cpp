@@ -19,6 +19,10 @@ constexpr int BASE_GRID_LABEL_SIZE = 16;
 constexpr int BASE_LANDING_LABEL_SIZE = 18;
 constexpr int BASE_LEGEND_SIZE = 18;
 constexpr int BASE_TITLE_SIZE = 22;
+constexpr int BASE_LEGEND_WIDTH = 220;
+constexpr float LANDING_DOT_RADIUS = 4.0f;
+constexpr float CONTEXT_LINE_THICKNESS = 1.5f;
+constexpr float HIGHLIGHT_LINE_THICKNESS = 3.0f;
 
 TrajectoryWithPath simulate_for(const Controls& controls, double theta_degrees) {
     const DragParameter drag = drag_parameter_from_beta(controls.beta, controls.launch_speed);
@@ -49,7 +53,7 @@ void draw_path(const std::vector<State>& path, const PlotArea& area, double scal
         DrawLineEx(to_screen(path[i - 1], area, scale), to_screen(path[i], area, scale), thickness, color);
     }
     if (!path.empty()) {
-        DrawCircleV(to_screen(path.back(), area, scale), 4.0f, color);
+        DrawCircleV(to_screen(path.back(), area, scale), LANDING_DOT_RADIUS, color);
     }
 }
 
@@ -99,7 +103,7 @@ void draw_legend(const PlotArea& area, float text_scale) {
     const int swatch = static_cast<int>(font_size * 0.8f);
     const int row_height = font_size + 6;
 
-    int x = static_cast<int>(area.x + area.width) - static_cast<int>(220 * text_scale);
+    int x = static_cast<int>(area.x + area.width) - static_cast<int>(BASE_LEGEND_WIDTH * text_scale);
     int y = static_cast<int>(area.y) + 8;
 
     auto legend_item = [&](Color color, const char* label) {
@@ -143,10 +147,10 @@ void draw_trajectory_fan(
     draw_grid(area, max_x, max_y, scale, text_scale);
 
     for (const std::vector<State>& path : context_paths) {
-        draw_path(path, area, scale, LIGHTGRAY, 1.5f);
+        draw_path(path, area, scale, LIGHTGRAY, CONTEXT_LINE_THICKNESS);
     }
-    draw_path(optimal_path, area, scale, GOLD, 3.0f);
-    draw_path(selected_path, area, scale, BLUE, 3.0f);
+    draw_path(optimal_path, area, scale, GOLD, HIGHLIGHT_LINE_THICKNESS);
+    draw_path(selected_path, area, scale, BLUE, HIGHLIGHT_LINE_THICKNESS);
 
     draw_landing_label(optimal_path, area, scale, GOLD, text_scale);
     draw_landing_label(selected_path, area, scale, BLUE, text_scale);
