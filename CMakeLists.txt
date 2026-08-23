@@ -100,3 +100,35 @@ target_link_libraries(projectile-motion-sim PRIVATE
     imgui_lib
     implot_lib
 )
+
+# --- Tests ---------------------------------------------------------------
+
+FetchContent_Declare(
+    doctest
+    GIT_REPOSITORY https://github.com/doctest/doctest.git
+    GIT_TAG        v2.4.11
+    GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(doctest)
+
+enable_testing()
+
+# The tests link only the headless back-end sources (the physics core is
+# header-only); nothing here pulls in raylib or ImGui.
+add_executable(tests
+    tests/physics_core_test.cpp
+    tests/sweep_test.cpp
+    tests/validation_test.cpp
+    src/validation/low_drag_limit.cpp
+    src/validation/convergence.cpp
+    src/sweep/grid.cpp
+    src/sweep/run_sweep.cpp
+    src/sweep/theta_optimal.cpp
+)
+target_include_directories(tests PRIVATE include src)
+target_link_libraries(tests PRIVATE doctest::doctest OpenMP::OpenMP_CXX)
+target_compile_options(tests PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic>
+)
+
+add_test(NAME tests COMMAND tests)
