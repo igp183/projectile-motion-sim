@@ -7,6 +7,8 @@
 #include "stopping_test.hpp"
 #include "time_step.hpp"
 
+#include <vector>
+
 namespace projectile {
 
 struct TrajectoryOutcome {
@@ -19,19 +21,24 @@ inline bool both_tests_have_fired(const TrajectoryOutcome& outcome) {
     return has_fired(outcome.velocity_test) && has_fired(outcome.height_test);
 }
 
-// The velocity test can fail to fire for strong drag.
-inline TrajectoryOutcome simulate_trajectory(
+namespace detail {
+
+template <typename Recorder>
+TrajectoryOutcome simulate_trajectory(
     const LaunchConditions& launch,
     TimeStep dt,
-    int max_steps = DEFAULT_MAX_STEPS
+    int max_steps,
+    Recorder record_step
 ) {
     State previous = initial_state(launch);
+    record_step(previous);
     const double initial_vertical_speed = previous.vy;
 
     TrajectoryOutcome outcome{};
 
     for (int step_index = 0; step_index < max_steps; ++step_index) {
         const State current = step(previous, dt, launch.drag);
+        record_step(current);
 
         if (!has_fired(outcome.height_test) && is_below_ground(current)) {
             outcome.height_test = make_height_test_outcome(previous, current, step_index);
@@ -52,6 +59,33 @@ inline TrajectoryOutcome simulate_trajectory(
 
     outcome.step_limit_reached = true;
     return outcome;
+}
+
+} // namespace detail
+
+// The velocity test can fail to fire for strong drag.
+inline TrajectoryOutcome simulate_trajectory(
+    const LaunchConditions& launch,
+    TimeStep dt,
+    int max_steps = DEFAULT_MAX_STEPS
+) {
+    return detail::simulate_trajectory(launch, dt, max_steps, [](const State&) {});
+}
+
+struct TrajectoryWithPath {
+    TrajectoryOutcome outcome;
+    std::vector<State> path;
+};
+
+inline TrajectoryWithPath simulate_trajectory_with_path(
+    const LaunchConditions& launch,
+    TimeStep dt,
+    int max_steps = DEFAULT_MAX_STEPS
+) {
+    std::vector<State> path;
+    TrajectoryOutcome outcome =
+        detail::simulate_trajectory(launch, dt, max_steps, [&path](const State& s) { path.push_back(s); });
+    return TrajectoryWithPath{outcome, std::move(path)};
 }
 
 }

@@ -35,4 +35,8 @@ inline TimeStep derive_time_step(const LaunchConditions& launch) {
     return TimeStep{estimate_drag_free_flight_time(launch) * MAX_TIME_STEP_TO_FLIGHT_TIME_RATIO};
 }
 
+inline bool violates_time_step_criterion(TimeStep dt, double flight_time_estimate) {
+    return dt.seconds > flight_time_estimate * MAX_TIME_STEP_TO_FLIGHT_TIME_RATIO;
+}
+
 }

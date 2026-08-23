@@ -8,15 +8,11 @@ and a C++ simulation of it.
   analysis, and the architecture the simulation follows (Section 5).
 - `include/`, `src/` — the simulation itself, built to that architecture.
 
-## Status
-
-**Phase 1**: physics core (`State`, `acceleration`, `step`,
-`simulate_trajectory`) plus two validations, no graphics, no sweeps yet.
-
 ## Building and running
 
 Requires CMake, a C++17 compiler, raylib, and OpenMP (all available via
-GCC on Fedora).
+GCC on Fedora). Dear ImGui, ImPlot, and rlImGui are fetched automatically
+by CMake on first configure, so the first build needs network access.
 
 ```sh
 ./run.sh
@@ -30,19 +26,33 @@ cmake --build build
 ./build/projectile-motion-sim
 ```
 
-Phase 1 prints the results of two validations to stdout:
+With no arguments this opens the **interactive GUI**: live sliders for
+beta, v0, dt and launch angle, a fan of trajectories with the optimal
+angle highlighted, a live plot of range vs angle, and a Reports panel
+that runs the validations and the full sweep (with CSV export) without
+leaving the window.
 
-- **(a)** As the dimensionless drag strength `beta -> 0`, the optimal
-  launch angle should approach 45 degrees.
-- **(b)** Refining the time step `dt -> dt/2 -> dt/4` should show the
-  range converging, with the change between successive refinements
-  roughly halving each time (first-order convergence, since Euler's
-  method is first order).
+`./build/projectile-motion-sim --headless` instead runs everything
+non-interactively and exits — useful for scripting or regenerating the
+report's CSVs without a display. It runs, in order:
+
+- **Validation (a)**: as `beta -> 0`, the optimal launch angle should
+  approach 45 degrees.
+- **Validation (b)**: refining the time step `dt -> dt/2 -> dt/4` should
+  show first-order convergence (the change between successive refinements
+  roughly halves each time).
+- **Sweep**: the full `(beta, theta)` grid, parallelised with OpenMP,
+  written to `output/sweep_grid.csv` and `output/theta_optimal.csv`.
 
 ## Structure
 
 - `include/projectile/` — the physics core. Header-only, pure functions,
-  no dependency on raylib or iostream. Layered per the write-up: state ->
-  acceleration -> step -> trajectory.
+  no dependency on raylib, ImGui, or iostream. Layered per the write-up:
+  state -> acceleration -> step -> trajectory.
 - `include/projectile.hpp` — umbrella header pulling in the whole core.
-- `src/main.cpp` — Phase 1 entry point (validations only, for now).
+- `src/validation/` — the two validations, split into pure computation
+  and stdout reporting.
+- `src/sweep/` — the theta/beta sweep: grid generation, the OpenMP-parallel
+  evaluation, theta_opt(beta) post-processing, and CSV export.
+- `src/interactive/` — the raylib + ImGui + ImPlot GUI.
+- `src/main.cpp` — picks headless or interactive based on the CLI flag.
