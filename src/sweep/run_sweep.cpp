@@ -16,8 +16,8 @@ GridPointResult evaluate_grid_point(const GridPoint& point, double launch_speed)
         point.beta_index,
         point.beta,
         to_degrees(point.theta),
-        outcome.height_test.range.value_or(0.0),
-        outcome.velocity_test.range.value_or(0.0),
+        range_of(outcome),
+        range_of(outcome, true),
         has_fired(outcome.velocity_test),
     };
 }

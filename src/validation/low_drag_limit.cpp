@@ -18,7 +18,7 @@ const std::vector<double> BETA_VALUES = {1.0, 0.1, 0.01, 0.001, 0.0001};
 double range_at_angle(double angle_degrees, DragParameter drag) {
     const LaunchConditions launch{LAUNCH_SPEED, angle_from_degrees(angle_degrees), drag};
     const TimeStep dt = derive_time_step(launch);
-    return simulate_trajectory(launch, dt).height_test.range.value_or(0.0);
+    return range_of(simulate_trajectory(launch, dt));
 }
 
 double find_optimal_angle_degrees(DragParameter drag) {

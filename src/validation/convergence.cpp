@@ -13,7 +13,7 @@ constexpr double DRAG_BETA = 0.5;
 constexpr double LAUNCH_ANGLE_DEGREES = 45.0;
 
 double range_at(const LaunchConditions& launch, TimeStep dt) {
-    return simulate_trajectory(launch, dt).height_test.range.value_or(0.0);
+    return range_of(simulate_trajectory(launch, dt));
 }
 
 }

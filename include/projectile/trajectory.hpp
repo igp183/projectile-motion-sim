@@ -20,6 +20,11 @@ inline bool both_tests_have_fired(const TrajectoryOutcome& outcome) {
     return has_fired(outcome.velocity_test) && has_fired(outcome.height_test);
 }
 
+inline double range_of(const TrajectoryOutcome& outcome, bool use_velocity_test = false) {
+    const StoppingTestOutcome& test = use_velocity_test ? outcome.velocity_test : outcome.height_test;
+    return test.range.value_or(0.0);
+}
+
 namespace detail {
 
 inline TrajectoryOutcome simulate_trajectory(
